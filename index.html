@@ -257,8 +257,41 @@ html.big .spd button{font-size:15px;padding:6px 12px}
 .vc.soon{opacity:.55}
 .koname{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .tile small{display:block}
+/* 26-12-14: photo credit under the hero, credits page, About links */
+.cap{font-size:11.5px;color:var(--muted);margin:-8px 2px 10px;line-height:1.4}
+.cap a,.crd a{color:inherit;text-decoration:underline}
+.crd{padding:10px 2px;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--muted)}
+.crd b{display:block;font-size:15px;color:var(--fg)}
+.abt{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 2px 0;font-size:15px}
+a.lnk{display:inline-block}
+html.big .cap,html.big .crd{font-size:15px}
 </style>
 <script src="guide_data.js"></script>
+<script>
+/* usage statistics (Google Analytics 4), 26-12-14.
+   GA_ID empty = off. Runs only on the live site (sori-travel.github.io), never on a test copy.
+   Ad storage and ad signals are always off. EU, EEA, UK and Switzerland: analytics cookies are off by default (consent mode),
+   and only turn on if the visitor switches statistics on in Settings. Settings switch off (sorikr1_stats = false) = the tag is not loaded. */
+var GA_ID = '', gaOn = false, gaLoaded = false;
+window.dataLayer = window.dataLayer || [];
+function gtag(){ if (gaOn) dataLayer.push(arguments); }
+function gaPref(){ try { return JSON.parse(localStorage.getItem('sorikr1_stats')); } catch (e) { return null; } }
+function gaStart(){
+  if (!GA_ID || location.hostname !== 'sori-travel.github.io' || gaPref() === false) return;
+  window['ga-disable-' + GA_ID] = false; gaOn = true;
+  if (gaLoaded){ gtag('consent', 'update', { analytics_storage: 'granted' }); return; }
+  gaLoaded = true;
+  var noAds = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+  gtag('consent', 'default', Object.assign({ analytics_storage: 'denied', region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] }, noAds));
+  gtag('consent', 'default', Object.assign({ analytics_storage: 'granted' }, noAds));
+  if (gaPref() === true) gtag('consent', 'update', { analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(s);
+}
+function gaStop(){ if (!GA_ID) return; if (gaOn) gtag('consent', 'update', { analytics_storage: 'denied' }); gaOn = false; window['ga-disable-' + GA_ID] = true; }
+gaStart();
+</script>
 </head>
 <body>
 <section class="install" id="install" hidden aria-label="Install the app"><div class="in">
@@ -341,6 +374,33 @@ const VN = id => (VOICES.find(v => v.id === id) || V()).name;
 const secs = st => { const c = clip(st); return c ? Math.round(c.dur) : Math.round(String(st.s).length / 15); };
 const mmss = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 const totalMin = p => Math.round(p.stops.reduce((a, s) => a + secs(s), 0) / 60);
+/* usage events (sent only when statistics are on; see gaStart in <head>). pl: place, null = no place, omitted = the place on screen */
+function ev(name, extra, pl){
+  try { const p = pl === undefined ? PV() : pl; const o = p ? { place: p.id, place_name: p.name, region: p.grp || '' } : {};
+    gtag('event', name, Object.assign(o, extra || {})); } catch (e) {}
+}
+const statsOn = () => store.get('stats', null) !== false;
+
+/* photo credits: filled in by 261214_make_index_v2.py from 261214_photo_credits_v1.json */
+const CREDITS = {"gbg":{"a":"Seoul Tourism Archive (서울관광 아카이브)","l":"KOGL Type 1","u":"https://commons.wikimedia.org/wiki/File:%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg"},"nmk":{"a":"Richard Mortel from Riyadh, Saudi Arabia","l":"CC BY 2.0","u":"https://commons.wikimedia.org/wiki/File:National_Museum_of_Korea,_Seoul_(2)_(40236586235).jpg"},"cdg":{"a":"Cultural Heritage Administration (문화재청)","l":"KOGL Type 1","u":"https://commons.wikimedia.org/wiki/File:%EC%B0%BD%EB%8D%95%EA%B6%81_%EC%A0%84%EA%B2%BD_(2012).jpg"},"jmy":{"a":"Cultural Heritage Administration (문화재청)","l":"KOGL Type 1","u":"https://commons.wikimedia.org/wiki/File:Jeongjeon,_Jongmyo_(Autumn,_2012).jpg"},"cgg":{"a":"Seoul Metropolitan Government (서울시)","l":"CC BY 2.0 KR","u":"https://commons.wikimedia.org/wiki/File:%EC%B0%BD%EA%B2%BD%EA%B6%81_%EC%A0%95%EB%A9%B4_%EC%A0%84%EA%B2%BD1_(2014).jpg"},"dsg":{"a":"Cultural Heritage Administration (문화재청)","l":"KOGL Type 1","u":"https://commons.wikimedia.org/wiki/File:%EB%8D%95%EC%88%98%EA%B6%81_%EC%A0%84%EA%B2%BD_(2013).jpg"},"nfm":{"a":"DtSeoul","l":"CC0","u":"https://commons.wikimedia.org/wiki/File:Main_entrance_of_the_National_Folk_Museum_of_Korea_in_April_2025.jpg"},"hws":{"a":"Lance Vanlewen","l":"CC BY-SA 4.0","u":"https://commons.wikimedia.org/wiki/File:Hwaseong_Fortress,_Suwon,_Gyeonggi-do,_Republic_of_Korea_(2).jpg"},"nhs":{"a":"Khitai (Flickr user)","l":"CC BY-SA 2.0","u":"https://commons.wikimedia.org/wiki/File:Khitai5.jpg"},"ynr":{"a":"Cultural Heritage Administration (문화재청)","l":"KOGL Type 1","u":"https://commons.wikimedia.org/wiki/File:%EC%97%AC%EC%A3%BC_%EC%98%81%EB%A6%89%EA%B3%BC_%EC%98%81%EB%A6%89_%EC%84%B8%EC%A2%85_%EC%98%81%EB%A6%89_%EC%A0%95%EC%9E%90%EA%B0%81.jpg"},"bgs":{"a":"Unknown author","l":"Public domain","u":"https://commons.wikimedia.org/wiki/File:Lotus_Flower_Bridge_and_Seven_Treasure_Bridge_at_Bulguksa_in_Gyeongju,_Korea.jpg"},"gjm":{"a":"martinroell","l":"CC BY-SA 2.0","u":"https://commons.wikimedia.org/wiki/File:Korea-Gyeongju.National.Museum-02.jpg"},"drw":{"a":"Basile Morin","l":"CC BY-SA 4.0","u":"https://commons.wikimedia.org/wiki/File:Cheomseongdae_Observatory_under_blue_sky_in_Gyeongju_South_Korea.jpg"},"ydm":{"a":"Bernard Gagnon","l":"CC0","u":"https://commons.wikimedia.org/wiki/File:Yangdong_Village_02.jpg"},"hhm":{"a":"Bernard Gagnon","l":"CC0","u":"https://commons.wikimedia.org/wiki/File:Hahoe_Folk_Village_02.jpg"},"dss":{"a":"Uriah923 at English Wikipedia","l":"Public domain","u":"https://commons.wikimedia.org/wiki/File:Dosanseowon1.jpg"},"bss":{"a":"최옥석","l":"CC BY-SA 4.0","u":"https://commons.wikimedia.org/wiki/File:%EB%B6%80%EC%84%9D%EC%82%AC_%EB%AC%B4%EB%9F%89%EC%88%98%EC%A0%84.jpg"},"hae":{"a":"Korea Educational Broadcasting System (한국교육방송공사)","l":"CC BY 4.0","u":"https://commons.wikimedia.org/wiki/File:%ED%95%9C%EA%B5%AD_%EB%AC%B8%ED%99%94_%EC%97%AC%ED%96%89_%EC%9D%8C%EC%8B%9D_%ED%95%B4%EC%9D%B8%EC%82%AC003.jpg"},"ttm":{"a":"Steve46814","l":"CC BY-SA 3.0","u":"https://commons.wikimedia.org/wiki/File:Korea-Tongdosa-01.jpg"},"gjw":{"a":"Sweetwonders","l":"CC BY-SA 4.0","u":"https://commons.wikimedia.org/wiki/File:%EA%B3%B5%EC%82%B0%EC%84%B1%EC%9D%98_%EA%B0%80%EC%9D%84_%ED%95%98%EB%8A%98.jpg"},"byb":{"a":"Cultural Heritage Administration (문화재청)","l":"KOGL Type 1","u":"https://commons.wikimedia.org/wiki/File:%EC%98%A4%EC%B8%B5%EC%84%9D%ED%83%91%EA%B3%BC_%EC%A0%95%EB%A6%BC%EC%82%AC%EC%A7%80_%EC%A0%84%EA%B2%BD2.jpg"},"bjs":{"a":"Yoo Chung","l":"CC BY-SA 2.5","u":"https://commons.wikimedia.org/wiki/File:Beopjusa_temple_grounds.jpg"},"jjh":{"a":"Sadopaul","l":"CC BY-SA 4.0","u":"https://commons.wikimedia.org/wiki/File:%EA%B2%BD%EA%B8%B0%EC%A0%84_%EC%A0%95%EC%A0%84_(2021).jpg"},"gss":{"a":"Steve46814","l":"CC BY-SA 3.0","u":"https://commons.wikimedia.org/wiki/File:Korea-Gimje-Geumsansa-02.jpg"},"sus":{"a":"Cultural Corps of Korean Buddhism (한국불교문화사업단)","l":"CC BY-SA 4.0","u":"https://commons.wikimedia.org/wiki/File:%EC%84%A0%EC%9A%B4%EC%82%AC1.jpg"},"sgs":{"a":"The Chosun Bimbo","l":"CC BY 2.0","u":"https://commons.wikimedia.org/wiki/File:Korea-Songgwangsa-02.jpg"},"nan":{"a":"Bernard Gagnon","l":"CC0","u":"https://commons.wikimedia.org/wiki/File:Naganeupseong_Village_08.jpg"},"hes":{"a":"eimoberg","l":"CC BY 2.0","u":"https://commons.wikimedia.org/wiki/File:Korea-Mountain-Jirisan-Hwaeomsa-01.jpg"}};
+const LIC = {
+  'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/',
+  'CC BY 2.0 KR': 'https://creativecommons.org/licenses/by/2.0/kr/',
+  'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
+  'CC BY-SA 2.0': 'https://creativecommons.org/licenses/by-sa/2.0/',
+  'CC BY-SA 2.5': 'https://creativecommons.org/licenses/by-sa/2.5/',
+  'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/',
+  'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+  'CC0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+  'KOGL Type 1': 'https://www.kogl.or.kr/info/licenseType1.do'
+};
+const ext = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+/* "Author, License, via Wikimedia Commons", each with its link */
+function credit(p){
+  const c = CREDITS[p.id]; if (!c) return '';
+  return `${esc(c.a)}, ${LIC[c.l] ? ext(LIC[c.l], c.l) : esc(c.l)}, via ${c.u ? ext(c.u, 'Wikimedia Commons') : 'Wikimedia Commons'}`;
+}
+function openCredits(){ stopPre(); S.cback = S.view; S.view = 'credits'; render(); }
 
 function mark(f){
   const k = key(S.place, S.stop), old = prog[k] || 0;
@@ -383,6 +443,7 @@ au.addEventListener('pause', () => { if (!S.chime && S.playing && au.paused && !
 function stopEnded(){
   heard[key(S.place, S.stop)] = 1; store.set('heard', heard); mark(1);
   const n = P().stops.length;
+  ev('stop_complete', { stop: S.stop + 1, stops: n, last: S.stop === n - 1 ? 1 : 0, voice: clipVid(P().stops[S.stop]) }, P());
   const redraw = () => { if (S.view === 'player') render(); else paintMini(); };
   if (S.auto && S.stop < n - 1){ S.stop++; S.idx = 0; redraw(); playChime(); }
   else { S.playing = false; S.idx = 0; try { au.currentTime = 0; } catch(e){} redraw(); saveLast(); }
@@ -430,6 +491,7 @@ function renderView(){
   window.scrollTo(0, 0);
   if (S.view === 'home') return home();
   if (S.view === 'settings') return settings();
+  if (S.view === 'credits') return credits();
   if (S.view === 'place') return place();
   return player();
 }
@@ -485,7 +547,12 @@ function applyQ(){
   }
   wireCards();
 }
-function wireCards(){ app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { stopPre(); S.sel = b.dataset.p; S.view = 'place'; render(); }); }
+function wireCards(){
+  app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { stopPre(); S.sel = b.dataset.p; S.view = 'place'; render(); ev('guide_open', { from: S.q ? 'search' : S.cty ? 'region' : 'home' }); });
+  /* "Coming soon" cards: a short note, and a count of which unrecorded places people want */
+  app.querySelectorAll('.card.soon').forEach(b => b.onclick = () => { backToast('Coming soon. This guide is being recorded.'); ev('soon_tap', null, ALL().find(p => p.id === b.dataset.id) || null); });
+}
+let qT = 0;
 function home(){
   const gs = groups();
   app.innerHTML = `
@@ -505,13 +572,15 @@ function home(){
     <div id="qnone" class="note" style="display:none">No match yet. Try another name, city or region, for example "palace", "temple" or "Gyeongju".</div>
     <div id="qres" style="display:none"></div>
     ${gs.map(([g, ps]) => `<section class="gb" data-g="${esc(g)}" style="display:none"><h3 class="grp">${esc(g)}</h3>${ps.map(card).join('')}</section>`).join('')}
-    <div class="foot">Sori Korea trial version. Photos: Wikimedia Commons.</div>`;
+    <div class="foot">Sori Korea trial version. Photos via Wikimedia Commons.<br><button class="lnk" id="crd" style="padding-left:0">Photo credits</button> | <a class="lnk" href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>`;
   app.querySelector('#setb').onclick = openSet;
+  app.querySelector('#crd').onclick = openCredits;
   const q = app.querySelector('#q');
-  q.oninput = () => { S.q = q.value; applyQ(); };
+  q.oninput = () => { S.q = q.value; applyQ();
+    clearTimeout(qT); qT = setTimeout(() => { const t = (S.q || '').trim(); if (t.length >= 2) ev('search', { search_term: t.slice(0, 60), results: (search(t) || []).length }, null); }, 1500); };
   q.onkeydown = e => { if (e.key === 'Enter') q.blur(); };
   app.querySelector('#qx').onclick = () => { S.q = ''; q.value = ''; applyQ(); q.focus(); };
-  app.querySelectorAll('[data-cty]').forEach(b => b.onclick = () => { S.cty = b.dataset.cty; app.querySelector('#ctop b').textContent = S.cty; applyQ(); window.scrollTo(0, 0); });
+  app.querySelectorAll('[data-cty]').forEach(b => b.onclick = () => { S.cty = b.dataset.cty; app.querySelector('#ctop b').textContent = S.cty; applyQ(); window.scrollTo(0, 0); ev('region_select', { region: S.cty }, null); });
   app.querySelector('#cback').onclick = () => { S.cty = null; applyQ(); window.scrollTo(0, 0); };
   applyQ();
 }
@@ -526,10 +595,25 @@ function settings(){
     <div class="sub" style="margin-bottom:8px">Tap ▶ Preview to hear a voice, then tap the one you like.</div>
     ${voiceBox()}
     <h2>Privacy</h2>
-    <div class="note" style="margin-top:0">There is no sign-up, and we don't collect your name or contact details. Your settings and listening progress are saved only on this device.</div>
+    <div class="note" style="margin-top:0">There is no sign-up, and we don't collect your name or contact details. Your settings and listening progress are saved only on this device.${GA_ID ? ' We count which guides are opened and played, without personal details, to decide which places to record next.' : ''}</div>
+    ${GA_ID ? `<button class="bigsw ${statsOn() ? 'on' : ''}" id="stx"><span>Usage statistics <small style="font-weight:400;opacity:.75">(anonymous, helps us choose new guides)</small></span><span class="sw"></span></button>` : ''}
+    <h2>About</h2>
+    <div class="abt"><button class="lnk" id="crd2" style="padding-left:0">Photo credits</button><a class="lnk" href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
     <div style="margin:22px 0"><button class="btn" id="done">Done</button></div>`;
   wireVoices(); wireBig(); wireSet();
   app.querySelector('#bk').onclick = app.querySelector('#done').onclick = closeSet;
+  app.querySelector('#crd2').onclick = openCredits;
+  const sx = app.querySelector('#stx');
+  if (sx) sx.onclick = () => { const on = !statsOn(); store.set('stats', on); if (on) gaStart(); else gaStop(); sx.classList.toggle('on', on); };
+}
+function credits(){
+  const ps = ALL().filter(p => CREDITS[p.id]).sort((a, b) => a.name.localeCompare(b.name));
+  app.innerHTML = `
+    <div class="top"><button class="bk2" id="bk" aria-label="Back">←</button><h1 style="margin:0">Photo credits</h1></div>
+    <div class="note">The place photos come from Wikimedia Commons. Many thanks to the photographers and to the public bodies that share their work. Photos may be cropped and resized for the app. Changed versions of CC BY-SA photos are shared under the same license.</div>
+    ${ps.map(p => `<div class="crd"><b>${esc(p.name)}</b>${credit(p)}</div>`).join('')}
+    <div style="margin:22px 0"><button class="btn" id="done">Done</button></div>`;
+  app.querySelector('#bk').onclick = app.querySelector('#done').onclick = () => { S.view = S.cback || 'home'; render(); };
 }
 /* offline download: this place's photo and the current voice's recordings, served by sw.js when offline */
 const DLC = 'sorikr-dl', canDL = () => 'caches' in window && 'serviceWorker' in navigator;
@@ -569,7 +653,7 @@ async function wireDL(p){
     delete dlBusy[p.id];
     if (full) show('↓ Try again', 'Your phone is out of storage. Free up some space and tap again.');
     else if (bad) show(`↓ Try again (${bad} failed)`, 'The connection seems to have dropped. Tap again to get only the missing files.');
-    else done();
+    else { done(); ev('download_offline', { files: files.length, voice: S.voice }, p); }
   };
 }
 function byBox(p){
@@ -589,6 +673,7 @@ function place(){
   const npi = S.np && S.place === p.id ? S.stop : -1;
   app.innerHTML = `
     <div class="hero" style="background-image:url('${p.img}')"><button class="bk" id="bk" aria-label="Back">←</button><div class="tt"><b>${esc(p.name)}</b><span style="font-size:13px">${esc(p.ko)} | ${esc(p.city)}</span></div></div>
+    ${CREDITS[p.id] ? `<div class="cap">Photo: ${credit(p)}</div>` : ''}
     <div class="sub">${esc(p.intro)}</div>
     ${byBox(p)}
     ${vPick(p)}
@@ -597,10 +682,10 @@ function place(){
     ${p.stops.map((s, i) => `${i === npi ? `<button class="stop cur" data-i="${i}"><span class="n np">${S.playing ? '♪' : i+1}</span>` : `<button class="stop ${heard[key(p.id,i)]?'done':''}" data-i="${i}"><span class="n">${heard[key(p.id,i)]?'✓':i+1}</span>`}<span>${esc(s.t)}</span><span class="len">${mmss(secs(s))}</span></button>`).join('')}
     ${setRow()}`;
   app.querySelector('#bk').onclick = () => { S.view = 'home'; render(); };
-  app.querySelector('#start').onclick = () => { S.place = p.id; S.playing = true; go(0); };
+  app.querySelector('#start').onclick = () => { S.place = p.id; S.playing = true; go(0); ev('guide_play', { stop: 1, voice: clipVid(p.stops[0]) }, p); };
   app.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => pickVoice(b.dataset.pv));
   wireDL(p);
-  app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i === npi){ S.view = 'player'; render(); return; } S.place = p.id; S.playing = true; go(i); });
+  app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i === npi){ S.view = 'player'; render(); return; } S.place = p.id; S.playing = true; go(i); ev('guide_play', { stop: i + 1, voice: clipVid(p.stops[i]) }, p); });
   wireBig(); wireSet();
 }
 const spdBox = () => `<span class="spd" role="group" aria-label="Playback speed">${RATES.map(r => `<button data-rate="${r.v}" class="${r.v === S.rate ? 'on' : ''}">${r.t}</button>`).join('')}</span>`;
@@ -828,7 +913,7 @@ render();
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault(); got = true;
     show("Add Sori Korea to your home screen to open it in one tap.", "📲 Install the app", async () => {
-      e.prompt(); const r = await e.userChoice; if (r.outcome === "accepted") box.hidden = true;
+      e.prompt(); const r = await e.userChoice; if (r.outcome === "accepted") { box.hidden = true; try { gtag("event", "app_install"); } catch (x) {} }
     });
   });
   window.addEventListener("appinstalled", () => { box.hidden = true; });

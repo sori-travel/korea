@@ -1,6 +1,8 @@
-// Sori Korea v1 (26-12-03), copied from the Korean app sw v2. The page, guide_data.js and chime.wav always come fresh from the internet; the saved copy is used only offline.
+// Sori Korea v2 (26-12-14), from sw v1 (26-12-03). The page, guide_data.js and chime.wav always come fresh from the internet; the saved copy is used only offline.
 // Photos and recordings come from the saved copy (sorikr-dl) only if downloaded with "Download for offline"; otherwise from the internet.
-const C = "sorikr-v1", DL = "sorikr-dl", KEEP = [C, DL];
+// v2: only the app page itself (./ or index.html, status 200) is saved as "./". v1 saved every page it opened as "./",
+//     so privacy.html or a 404 page could replace the app page offline. The cache name moves to sorikr-v2 so old copies are dropped.
+const C = "sorikr-v2", DL = "sorikr-dl", KEEP = [C, DL];
 const BASE = ["guide_data.js", "chime.wav"];
 self.addEventListener("install", e => {
   self.skipWaiting();
@@ -22,9 +24,10 @@ self.addEventListener("fetch", e => {
   const u = new URL(req.url); if (u.origin !== location.origin) return;
   const scope = new URL(self.registration.scope).pathname, rel = u.pathname.startsWith(scope) ? u.pathname.slice(scope.length) : "";
   if (req.mode === "navigate") {
+    const home = rel === "" || rel === "index.html";
     e.respondWith(fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(r => {
-      const copy = r.clone(); caches.open(C).then(c => c.put("./", copy)); return r;
-    }).catch(() => caches.match("./")));
+      if (home && r.ok) { const copy = r.clone(); caches.open(C).then(c => c.put("./", copy)); } return r;
+    }).catch(() => home ? caches.open(C).then(c => c.match("./")).then(hit => hit || Response.error()) : Response.error()));
   } else if (BASE.includes(rel)) {
     e.respondWith(fetch(req.url, { cache: "no-cache" }).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(C).then(c => c.put(rel, copy)); } return r;
